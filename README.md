@@ -1,240 +1,129 @@
-# Antigravity Usage — Token Tracker & Quota Intelligence
+# Agy Dashboard
 
-<p align="center">
-  <img src="assets/icon.png" alt="Antigravity Usage Intelligence Logo" width="128" height="128" />
-</p>
+Local usage dashboard for Google Antigravity. Tracks token consumption, model calls, and session activity from on-disk conversation ledgers. No cloud, no telemetry.
 
-<p align="center">
-  <strong>Antigravity usage tracker & live model quota monitor. Real-time Gemini & Claude token tracking, prompt cache savings, activity heatmaps & session analytics. 100% local & private.</strong>
-</p>
+![Agy Dashboard](assets/demo.png)
 
-<p align="center">
-  <a href="https://github.com/Nir-Bhay/antigravity-usage-intelligence/actions"><img src="https://img.shields.io/github/actions/workflow/status/Nir-Bhay/antigravity-usage-intelligence/ci.yml?branch=main&style=flat-square&logo=github&label=CI%20Build" alt="CI Status" /></a>
-  <a href="https://marketplace.visualstudio.com/items?itemName=nirbhay-hiwse.antigravity-usage-intelligence"><img src="https://img.shields.io/badge/VS%20Code%20Marketplace-v1.0.7-007ACC?style=flat-square&logo=visual-studio-code&logoColor=white" alt="VS Code Marketplace" /></a>
-  <a href="https://open-vsx.org/extension/nirbhay-hiwse/antigravity-usage-intelligence"><img src="https://img.shields.io/badge/Open%20VSX-v1.0.7-9C27B0?style=flat-square&logo=eclipse-ide&logoColor=white" alt="Open VSX" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg?style=flat-square" alt="License: MIT" /></a>
-  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-blue?style=flat-square" alt="Platform" />
-  <img src="https://img.shields.io/badge/Privacy-No%20Internet%20%7C%20Local%20Only-10b981?style=flat-square" alt="Local only" />
-  <img src="https://img.shields.io/badge/Prompt%20Cache%20Insights-success?style=flat-square" alt="Cache Insights" />
-</p>
+## What it does
 
-<p align="center">
-  <em>Unofficial, community-built extension. Not affiliated with or endorsed by Google. Local-only: no internet access.</em>
-</p>
+- Aggregates per-session token counts (input, cached, output, thinking) from local Antigravity SQLite databases.
+- Shows activity over time: 52-week heatmap, turns and token trend lines, 24-hour distribution.
+- Breaks usage down by model, project, and tool calls.
+- Provides a searchable conversation table with a per-session inspector (duration, turns, token split, tool counts).
+- Displays a status bar summary for today and optional live quota from the local language server.
 
-<p align="center">
-  <img src="assets/demo.png" alt="Antigravity Usage Intelligence Live Dashboard & Sidebar UI" width="100%" />
-</p>
+## What it does not do
 
----
+- No network calls except loopback (`127.0.0.1`) to the local Antigravity language server for quota.
+- No writes to conversation databases. They are opened read-only (`mode=ro`, `query_only = ON`).
+- No cost billing. Dollar figures are estimates from fixed per-token rates for reference only.
 
-## ⚡ Overview
+## Requirements
 
-Google Antigravity builds deep contextual abstractions, indexes multi-repo codebases, and executes autonomous tool loops. In active projects, pairing with frontier models pushes tens of millions of tokens daily across **Gemini 3.8 Flash**, **Gemini 3.7 Flash**, **Claude Sonnet 4.6**, and **Claude Opus 4.6**.
+- VS Code `^1.80.0` (or a compatible fork with the same extension API).
+- Python 3 available to the extension host. Auto-detected; override with `agy-dashboard.pythonPath` if needed.
+- Antigravity data on disk under `~/.gemini/antigravity*/conversations/*.db`. If absent, the dashboard reports no data.
 
-Until now, developers were flying blind:
-- **Hidden Context Burn**: No visibility into whether an agent turn re-read 200K cached tokens or triggered a costly raw prompt rebuild.
-- **Buried Reasoning Overhead**: Frontier thinking tokens were locked inside internal SQLite protobuf blobs without dedicated tracking.
-- **Unverified Quotas**: Artificial fixed limits gave misleading alarms instead of tracking official server-side pools.
-- **Zero Session Forensics**: No fast way to audit modified files, tool execution counts, or long-term developer consistency.
+## Install
 
-**Antigravity Usage Intelligence** solves this completely. Operating **100% locally and privately**, it extracts session ledgers directly from your machine and connects to the Antigravity Language Server via Connect-RPC to provide a real-time, responsive command center inside your IDE.
-
----
-
-## 🚀 Key Features
-
-### 📅 1. GitHub-Grade Activity Heatmap & Consistency Grid
-- **Authentic 7-Day Weekday Matrix**: Aligned from Monday to Sunday with GitHub standard labels (`Mon`, `Wed`, `Fri`) and month headers.
-- **4-Level Emerald Intensity Scale**: Visualizes coding density with sleek rounded tiles and an amber/cyan glowing ring for **Today**.
-- **Interactive Tooltips & 1-Click Filtering**: Hover any day to inspect input, cache, output, thinking tokens, turns, and sessions. Click any day to immediately filter the entire dashboard to that date.
-- **3 Time Span Views**: Toggle effortlessly between **Last 30 Days** (5 weeks), **90 Days View** (13 weeks), and **All History** (full historical timeline).
-
-### ⚡ 2. Live Antigravity Language Server Quota Sync
-- **Official Connect-RPC Client**: Queries the local `language_server_windows_x64.exe` (`/exa.language_server_pb.LanguageServerService/GetUserStatus`) with CSRF authentication over HTTPS localhost.
-- **True Subscription Pools**: Surfaces your verified tier (`Google AI Pro`), remaining capacity fractions (e.g., 27% available / 73% used), and prompt/flow credits (`500 Prompt Credits`, `100 Flow Credits`).
-- **Live Reset Countdown**: Dynamic timer calculated directly from the server's ISO `resetTime`.
-- **Graceful Fallback**: Automatically falls back to rolling 5-hour local sliding window calculations if the language server is offline.
-
-### 🧠 3. Frontier 2026 Model Intelligence & Reasoning Share
-- **Granular Model Analytics**: Detects runtime model executions from `executor_metadata` and `gen_metadata`:
-  - **Gemini 3.8 Flash** & **Gemini 3.7 Flash**
-  - **Claude Sonnet 4.6** & **Claude Opus 4.6 (Thinking)**
-  - **Gemini 3.6 Flash**, **Gemini 3.5 Flash**, **Gemini 3.1 Pro**, and **Gemini Pro Agent**
-- **Token Type Breakdown**:
-  - 🟧 **Thinking / Reasoning Tokens**: Internal reasoning steps from hybrid thinking models.
-  - 🟪 **Prompt Cache Hits**: Context tokens served at high speed from cache.
-  - 🟩 **Generation Output Tokens**: Model completions and code diffs.
-  - 🟦 **Fresh Input Tokens**: Non-cached prompt tokens.
-
-### 🕒 4. Circadian Rhythm: 24-Hour Peak Coding Flow
-- Maps your agent sessions, turns, and token throughput across all 24 hours of the day.
-- Identifies your peak deep-work hours, late-night debugging marathons, and team collaboration patterns.
-
-### 🔍 5. Deep Session Inspector & Tool Execution Tracker
-- Slide-out glassmorphic drawer inspecting individual sessions:
-  - Exact session UUID and workspace project path.
-  - Duration, turn count, and token distribution progress bar.
-  - Categorized tool execution pills (`run_command`, `replace_file_content`, `view_file`, `grep_search`, `write_to_file`).
-  - 1-click **Copy Session ID** and **Copy Markdown Report** buttons.
-
-### 📱 6. Dual Responsiveness: Full Dashboard vs Right Sidebar
-- **Full Dashboard (Width ≥ 680px)**: Side-by-side flex layout with ~125px vertical footprint, saving > 60% vertical space compared to standard panels.
-- **Right Sidebar (Width < 680px down to 280px)**: Seamless vertical column stack with touch-friendly horizontal scrolling and responsive 2×2 / 1-column status grids.
-
----
-
-## 🏗️ Architecture & Data Flow
-
-```mermaid
-flowchart TD
-    subgraph Local Storage [Local Disk / Ledgers]
-        A["Antigravity SQLite Ledgers<br/>(~/.gemini/antigravity/conversations/*.db)"]
-        B["Local Language Server<br/>(language_server_windows_x64.exe)"]
-    end
-
-    subgraph Telemetry Engine [Usage Intelligence Core]
-        C["Python Telemetry Engine (collector.py)<br/>• Read-Only WAL Mode (?mode=ro&immutable=1)<br/>• Non-blocking Protobuf Parser<br/>• Atomic Incremental Cache (<80ms)"]
-        D["Live Quota Detector (src/quota_detector.js)<br/>• Connect-RPC over HTTPS Loopback<br/>• CSRF Protected Local IPC"]
-    end
-
-    subgraph Extension Host [VS Code / Antigravity IDE]
-        E["Extension Backend (extension.js)<br/>• Status Bar Item<br/>• Multi-View Controller"]
-        F["Interactive Webview (src/ui/dashboard.html)<br/>• GitHub-Grade Heatmap<br/>• Dual Model Radial Gauges<br/>• Session Drawer & Search"]
-    end
-
-    A -->|Safe Read-Only WAL| C
-    B -->|Connect-RPC HTTPS| D
-    C -->|JSON Payload| E
-    D -->|Live Quota Sync| E
-    E -->|CSP & Nonce IPC| F
-```
-
----
-
-## 🔒 Privacy & Security First
-
-- **100% Offline & Private**: Zero outbound internet calls (the only network use is a local Antigravity connection over the 127.0.0.1 loopback). No telemetry beacons, no external analytics, no cloud data harvesting.
-- **Non-Contention Database Access**: Opened using `?mode=ro&immutable=1` and `PRAGMA query_only = ON`. Will never lock or corrupt active pair-programming sessions.
-- **Safe Local RPC**: Connects exclusively to `127.0.0.1` using the session's internal CSRF token.
-- **Zero Third-Party Python Dependencies**: Runs out-of-the-box using the standard Python library (`sqlite3`, `json`, `os`, `sys`).
-
----
-
-## 📦 Quick Start & Installation
-
-### Option 1: VS Code / Cursor / Antigravity IDE Marketplace
-1. Open the Extensions view (`Ctrl+Shift+X` or `Cmd+Shift+X`).
-2. Search for `Antigravity Usage Intelligence`.
-3. Click **Install**.
-
-Or install directly via CLI:
-```bash
-code --install-extension nirbhay-hiwse.antigravity-usage-intelligence
-```
-
-### Option 2: Open VSX Registry (VSCodium, Gitpod, Cursor)
-```bash
-ovsx get nirbhay-hiwse.antigravity-usage-intelligence
-```
-
-### Option 3: Manual VSIX Installation
-1. Download `antigravity-usage-intelligence-1.0.7.vsix` from [GitHub Releases](https://github.com/Nir-Bhay/antigravity-usage-intelligence/releases/tag/v1.0.7).
-2. Install via command line:
-   ```bash
-   code --install-extension antigravity-usage-intelligence-1.0.7.vsix
-   ```
-   Or use the Command Palette (`Ctrl+Shift+P` → **Extensions: Install from VSIX...**).
-
----
-
-## ⌨️ Command Palette & Shortcuts
-
-Press `Ctrl+Shift+P` (Windows/Linux) or `Cmd+Shift+P` (macOS):
-
-| Command | Title | Description |
-| :--- | :--- | :--- |
-| `antigravity-stats.openDashboard` | `Antigravity Stats: Open Full Screen Dashboard` | Opens the interactive analytics dashboard in an editor tab |
-| `antigravity-stats.refresh` | `Antigravity Stats: Refresh Stats` | Runs an incremental scan of newly recorded sessions |
-| `antigravity-stats.rebuildCache` | `Antigravity Stats: Rebuild Full History Cache` | Wipes the cache and re-indexes all conversation databases |
-| `antigravity-stats.exportReport` | `Antigravity Stats: Export Token Usage Report (JSON)` | Exports all current analytics data to a new JSON document |
-
----
-
-## ⚙️ Configuration Settings
-
-Open Settings (`Ctrl+,` or `Cmd+,`) and search for `antigravity-stats`:
-
-| Setting | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `antigravity-stats.pythonPath` | `string` | `""` (Auto-detect) | Path to Python binary (e.g. `C:\Python311\python.exe` or `/usr/bin/python3`). |
-| `antigravity-stats.showStatusBar` | `boolean` | `true` | Show today's token counter in the IDE status bar. |
-| `antigravity-stats.autoRefreshMinutes` | `number` | `3` | Background polling interval in minutes to keep status bar fresh. |
-| `antigravity-stats.defaultRange` | `string` | `"today"` | Default time range loaded when opening dashboard (`today`, `yesterday`, `7d`, `30d`, `90d`, `180d`, `all`). |
-| `antigravity-stats.quotaAlerts` | `boolean` | `true` | Warn when live Antigravity quota crosses a threshold. Fires on live server data only, never on estimates. |
-| `antigravity-stats.quotaAlertThresholds` | `number[]` | `[75, 90, 100]` | Usage percentages that trigger a quota warning per model family. Each level fires once until usage drops 5 points below it. |
-
----
-
-## 🛠️ Development & Building
+From source:
 
 ```bash
-# Clone the repository
-git clone https://github.com/Nir-Bhay/antigravity-usage-intelligence.git
-cd antigravity-usage-intelligence
-
-# Install dev dependencies
+git clone https://github.com/hariii15/agy-dashboard.git
+cd agy-dashboard
 npm install
-
-# Run syntax tests and linting
 npm test
-
-# Test the Python collector directly
-python collector.py --json
-
-# Package VSIX for distribution
-npx @vscode/vsce package --no-git-tag-version
 ```
 
----
+Package and install the VSIX:
 
-## ✅ Marketplace Review & Compliance Notes
+```bash
+npx @vscode/vsce package --no-git-tag-version
+code --install-extension agy-dashboard-0.1.0.vsix
+```
 
-For reviewers and security-conscious users — exactly what this extension does and does not do:
+## Usage
 
-**Permissions & capabilities**
-- No special VS Code permissions: no authentication providers, no secrets storage, no terminal
-  access, no file-system watcher. Commands: open dashboard, refresh, rebuild cache, export report.
-- No dependencies at runtime: `extension.js` (Node built-ins only), `collector.py`
-  (Python standard library only), one static HTML dashboard.
+The sidebar entry is a launcher. All analytics render in the full editor tab (`Dashboard / Antigravity`).
 
-**Network use**
-| Destination | Purpose | Data sent |
-| :--- | :--- | :--- |
-| `127.0.0.1` (loopback only) | Live quota query to the local Antigravity language server | `{}` probe + CSRF header; receives quota fractions |
-| Internet | — | Nothing. No `fetch`, no telemetry, no update checks |
+Command palette (`Ctrl+Shift+P`):
 
-**Filesystem access (read-only)**
-| Path | Mode | Purpose |
-| :--- | :--- | :--- |
-| `~/.gemini/antigravity*/conversations/*.db` | SQLite `?mode=ro` + `query_only = ON` (never locks writers) | Token counts per session |
-| `~/.gemini/antigravity*/brain/*/transcript.jsonl` | Plain read | Tool names + error counts |
-| `~/.gemini/antigravity/antigravity_stats_cache.json` | Local read/write | Derived-stats cache (delete anytime) |
+| Command | Behaviour |
+|---|---|
+| `Agy Dashboard: Open Dashboard` | Open the dashboard tab |
+| `Agy Dashboard: Refresh` | Re-read changed databases, refresh the open panel |
+| `Agy Dashboard: Rebuild Cache` | Ignore the cache file and re-parse every database |
+| `Agy Dashboard: Export Report` | Open the current payload as JSON in a new document |
 
-**How to verify (2 minutes)**
-1. Install from VSIX on a clean profile with networking disabled — every feature works offline.
-2. Open DevTools → Network while refreshing: zero non-loopback requests.
-3. Run an Antigravity agent task mid-scan: no database lock errors; numbers update on next refresh.
-4. Full policy: [PRIVACY.md](PRIVACY.md) · [SECURITY.md](SECURITY.md)
+Dashboard controls:
 
----
+- Range: Today / 7 Days / 30 Days / All Time. Defaults to `agy-dashboard.defaultRange`.
+- Refresh: re-fetch for the current range.
+- Rebuild Cache: full rescan (`collector.py --force` equivalent).
+- Export CSV: writes the visible conversation list to a CSV document.
 
-## 🤝 Contributing
+## Configuration
 
-Contributions are welcome! Please read our [Contributing Guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) before submitting pull requests.
+Settings namespace: `agy-dashboard`.
 
----
+| Setting | Default | Notes |
+|---|---|---|
+| `showStatusBar` | `true` | Today's token total in the status bar |
+| `autoRefreshMinutes` | `3` | Status bar polling interval, minimum 1 |
+| `defaultRange` | `"today"` | `today`, `yesterday`, `7d`, `30d`, `90d`, `180d`, `all` |
+| `pythonPath` | `""` | Explicit interpreter path; empty means auto-detect |
+| `quotaAlerts` | `true` | Warn on live quota thresholds; live data only, never estimates |
+| `quotaAlertThresholds` | `[75, 90, 100]` | Each level fires once until usage drops 5 points below it |
+| `demoMode` | `false` | Render deterministic sample data instead of reading disk |
 
-## 📄 License
+## How it works
 
-MIT License © 2026 [Nirbhay Hiwse](https://github.com/Nir-Bhay). Built with care for the global AI engineering community.
+Three components:
+
+1. `collector.py` — parses conversation databases and transcript files, maintains an incremental JSON cache at `~/.gemini/antigravity/antigravity_stats_cache.json`. CLI: `python collector.py --json [--start YYYY-MM-DD --end YYYY-MM-DD] [--force] [--demo]`.
+2. `extension.js` — resolves Python, runs the collector, merges optional live quota from `src/quota_detector.js`, serves the webview, owns the status bar item.
+3. `src/ui/dashboard.html` — static single-file dashboard (no CDN, no build step). Renders hero totals, heatmap, KPI tiles, model/tool/project distributions, trend lines, hourly and project bars, and the conversation table.
+
+Data sources (all local, all read-only except the cache file):
+
+- `~/.gemini/antigravity*/conversations/*.db` — token counts and step metadata.
+- `~/.gemini/antigravity*/brain/<session>/.system_generated/logs/transcript.jsonl` — tool names, error counts, session titles.
+- `127.0.0.1` language server `GetUserStatus` — live quota fractions when the server is running. Falls back to a local 5-hour rolling estimate when offline.
+
+## Dashboard reference
+
+- Hero row: Today / This Month / All Time totals, computed from the full daily series regardless of the selected range.
+- Activity heatmap: 52 weeks, Monday-first, 5 intensity levels, auto-scrolled to the current week.
+- KPI tiles: input, output, cached (with hit rate), thinking, conversation count, model calls (with tool success rate).
+- Distributions: model calls, tokens by model, tool calls, conversations by project.
+- Trends: agent turns over time, token usage over time (thin line charts, hover for per-day values).
+- Patterns: hourly activity bars, tokens by project (top 8).
+- Conversation table: filter by ID, project, model, or title. Row click opens the inspector with token split, tool chips, and copy actions.
+
+## Development
+
+```bash
+npm test            # syntax check extension.js, quota_detector.js, py_compile collector.py
+python collector.py --demo --json | python -m json.tool   # inspect the payload without touching real data
+```
+
+Notes:
+
+- `collector.py` has no third-party dependencies (stdlib only: `sqlite3`, `json`, `os`, `sys`).
+- The extension host code uses Node built-ins only.
+- Cache location: `~/.gemini/antigravity/antigravity_stats_cache.json`. Safe to delete at any time; it is rebuilt on next refresh.
+
+## Troubleshooting
+
+- `Python interpreter not found` — set `agy-dashboard.pythonPath` to an absolute interpreter path.
+- `AI: no data` in the status bar — no readable `*.db` files were found, or all parsed sessions have zero turns. Run an Antigravity task, then Refresh.
+- Stale numbers — run Rebuild Cache once. The incremental cache keys on file mtime, so externally restored databases with preserved mtimes can require a forced rescan.
+- Quota shows estimates — the language server is unreachable. Start Antigravity and refresh; live quota only appears on successful loopback queries.
+
+## Privacy
+
+Local-only by design. The extension makes no outbound internet requests. Filesystem access is limited to the paths listed above. See `PRIVACY.md` and `SECURITY.md` for the full statement.
+
+## License
+
+MIT. See `LICENSE`.

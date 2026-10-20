@@ -1,12 +1,12 @@
 {
-  "name": "antigravity-usage-intelligence",
-  "displayName": "Antigravity Usage — Token Tracker & Quota Intelligence",
-  "description": "Antigravity usage tracker & live model quota monitor. Real-time Gemini & Claude token tracking, prompt cache savings, activity heatmaps & session analytics. 100% local & private.",
-  "version": "1.0.7",
-  "publisher": "nirbhay-hiwse",
+  "name": "agy-dashboard",
+  "displayName": "Agy Dashboard",
+  "description": "A local Antigravity usage dashboard for tracking AI coding activity and token usage.",
+  "version": "0.1.0",
+  "publisher": "hariii15",
   "author": {
-    "name": "Nirbhay Hiwse",
-    "url": "https://github.com/Nir-Bhay"
+    "name": "Hari",
+    "url": "https://github.com/hariii15"
   },
   "license": "MIT",
   "preview": false,
@@ -16,28 +16,6 @@
     "color": "#0f172a",
     "theme": "dark"
   },
-  "badges": [
-    {
-      "url": "https://img.shields.io/badge/Antigravity-Verified-blue?logo=google&logoColor=white&color=3b82f6",
-      "href": "https://github.com/Nir-Bhay/antigravity-usage-intelligence",
-      "description": "Built for Google Antigravity"
-    },
-    {
-      "url": "https://img.shields.io/badge/License-MIT-emerald?color=10b981",
-      "href": "https://github.com/Nir-Bhay/antigravity-usage-intelligence/blob/main/LICENSE",
-      "description": "MIT License"
-    },
-    {
-      "url": "https://img.shields.io/badge/Privacy-100%25%20Local-purple?color=8b5cf6",
-      "href": "https://github.com/Nir-Bhay/antigravity-usage-intelligence#readme",
-      "description": "Zero Telemetry / 100% Local"
-    },
-    {
-      "url": "https://img.shields.io/badge/Cost_Tracking-Gemini_Prompt_Cache-orange?color=f59e0b",
-      "href": "https://github.com/Nir-Bhay/antigravity-usage-intelligence#readme",
-      "description": "Gemini Prompt Caching & Cost Intelligence"
-    }
-  ],
   "keywords": [
     "antigravity",
     "antigravity-usage",
@@ -86,24 +64,24 @@
   "icon": "assets/icon.png",
   "activationEvents": [
     "onStartupFinished",
-    "onView:antigravity-stats-view"
+    "onView:agy-dashboard-view"
   ],
   "main": "./extension.js",
   "contributes": {
     "configuration": {
-      "title": "Antigravity Usage Intelligence",
+      "title": "Agy Dashboard",
       "properties": {
-        "antigravity-stats.showStatusBar": {
+        "agy-dashboard.showStatusBar": {
           "type": "boolean",
           "default": true,
           "description": "Show today's token consumption badge in the bottom Status Bar."
         },
-        "antigravity-stats.autoRefreshMinutes": {
+        "agy-dashboard.autoRefreshMinutes": {
           "type": "number",
           "default": 3,
           "description": "Auto-refresh frequency in minutes for token usage."
         },
-        "antigravity-stats.defaultRange": {
+        "agy-dashboard.defaultRange": {
           "type": "string",
           "default": "today",
           "enum": [
@@ -117,83 +95,95 @@
           ],
           "description": "Default time range loaded on opening the analytics panel."
         },
-        "antigravity-stats.pythonPath": {
+        "agy-dashboard.pythonPath": {
           "type": "string",
           "default": "",
           "description": "Explicit path to Python executable (e.g. C:\\\\Python311\\\\python.exe or /usr/bin/python3). Leave empty for auto-detection."
         },
-        "antigravity-stats.quotaAlerts": {
+        "agy-dashboard.quotaAlerts": {
           "type": "boolean",
           "default": true,
           "description": "Show a warning notification when live Antigravity quota crosses a threshold. Only fires on live server data, never on estimates."
         },
-        "antigravity-stats.quotaAlertThresholds": {
+        "agy-dashboard.quotaAlertThresholds": {
           "type": "array",
           "default": [75, 90, 100],
           "description": "Quota usage percentages that trigger a warning notification (per model family). Each level fires once until usage drops 5 points below it."
         },
-        "antigravity-stats.demoMode": {
+        "agy-dashboard.demoMode": {
           "type": "boolean",
           "default": false,
           "description": "Show deterministic sample data instead of real databases (for screenshots, UI testing, first look). No real data is read while enabled."
+        },
+        "agy-dashboard.dataSources": {
+          "type": "array",
+          "default": ["antigravity", "opencode"],
+          "description": "Data sources to include in the dashboard.",
+          "enum": ["antigravity", "opencode"],
+          "items": { "type": "string" }
+        },
+        "agy-dashboard.opencodeDbPath": {
+          "type": "string",
+          "default": "",
+          "description": "Explicit path to OpenCode SQLite database. Leave empty for auto-detection."
         }
       }
     },
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "antigravity-stats-container",
-          "title": "Agent Stats",
+          "id": "agy-dashboard-container",
+          "title": "Agy Dashboard",
           "icon": "assets/icon.svg"
         }
       ]
     },
     "views": {
-      "antigravity-stats-container": [
+      "agy-dashboard-container": [
         {
           "type": "webview",
-          "id": "antigravity-stats-view",
-          "name": "Antigravity Stats"
+          "id": "agy-dashboard-view",
+          "name": "Agy Dashboard"
         }
       ]
     },
-    "commands": [
-      {
-        "command": "antigravity-stats.openDashboard",
-        "title": "Open Full Screen Dashboard",
-        "icon": "$(dashboard)"
-      },
-      {
-        "command": "antigravity-stats.refresh",
-        "title": "Refresh Stats",
-        "icon": "$(refresh)"
-      },
-      {
-        "command": "antigravity-stats.rebuildCache",
-        "title": "Rebuild Full History Cache",
-        "icon": "$(database)"
-      },
-      {
-        "command": "antigravity-stats.exportReport",
-        "title": "Export Token Usage Report (JSON)",
-        "icon": "$(cloud-download)"
-      }
-    ],
+"commands": [
+  {
+    "command": "agy-dashboard.openDashboard",
+    "title": "Agy Dashboard: Open Dashboard",
+    "icon": "$(dashboard)"
+  },
+  {
+    "command": "agy-dashboard.refresh",
+    "title": "Agy Dashboard: Refresh",
+    "icon": "$(refresh)"
+  },
+  {
+    "command": "agy-dashboard.rebuildCache",
+    "title": "Agy Dashboard: Rebuild Cache",
+    "icon": "$(database)"
+  },
+  {
+    "command": "agy-dashboard.exportReport",
+    "title": "Agy Dashboard: Export Report",
+    "icon": "$(cloud-download)"
+  }
+],
     "menus": {
       "view/title": [
         {
-          "command": "antigravity-stats.openDashboard",
-          "when": "view == antigravity-stats-view",
+          "command": "agy-dashboard.openDashboard",
+          "when": "view == agy-dashboard-view",
           "group": "navigation@1"
         },
         {
-          "command": "antigravity-stats.refresh",
-          "when": "view == antigravity-stats-view",
+          "command": "agy-dashboard.refresh",
+          "when": "view == agy-dashboard-view",
           "group": "navigation@2"
         },
         {
-          "command": "antigravity-stats.rebuildCache",
-          "when": "view == antigravity-stats-view",
+          "command": "agy-dashboard.rebuildCache",
+          "when": "view == agy-dashboard-view",
           "group": "navigation@3"
         }
       ]
@@ -201,14 +191,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/Nir-Bhay/antigravity-usage-intelligence.git"
+    "url": "https://github.com/hariii15/agy-dashboard.git"
   },
   "bugs": {
-    "url": "https://github.com/Nir-Bhay/antigravity-usage-intelligence/issues"
+    "url": "https://github.com/hariii15/agy-dashboard/issues"
   },
-  "homepage": "https://github.com/Nir-Bhay/antigravity-usage-intelligence#readme",
+  "homepage": "https://github.com/hariii15/agy-dashboard#readme",
   "scripts": {
-    "test": "node -c extension.js && node -c src/quota_detector.js && (python3 -m py_compile collector.py || python -m py_compile collector.py || py -3 -m py_compile collector.py)",
+    "test": "node -c extension.js && node -c src/quota_detector.js && (python -m py_compile collector.py && python -m py_compile opencode_collector.py)",
     "vscode:prepublish": "npm run test",
     "package": "vsce package",
     "publish:marketplace": "vsce publish",
