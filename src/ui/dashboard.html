@@ -432,6 +432,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
     padding: 12px 16px;
     border-bottom: 1px solid var(--border);
   }
@@ -455,6 +457,18 @@
   .search:focus { border-color: var(--border2); }
 
   .tbl-wrap { overflow-x: auto; }
+  @media (max-width: 768px) {
+    .tbl-wrap {
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    table.tbl th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .search { width: 100%; max-width: 220px; }
+  }
 
   table.tbl {
     width: 100%;
