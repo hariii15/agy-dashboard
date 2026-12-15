@@ -89,6 +89,19 @@
     align-items: center;
     gap: 6px;
   }
+  .nav-hamburger { display: none; font-size: 14px; line-height: 1; padding: 5px 9px; }
+  @media (max-width: 768px) {
+    .topbar { flex-wrap: wrap; padding: 10px 14px; }
+    .nav-hamburger { display: inline-flex; align-items: center; justify-content: center; }
+    .topbar-right {
+      display: none;
+      width: 100%;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .topbar-right.open { display: flex; }
+  }
 
   .seg {
     display: flex;
@@ -432,6 +445,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
     padding: 12px 16px;
     border-bottom: 1px solid var(--border);
   }
@@ -455,6 +470,18 @@
   .search:focus { border-color: var(--border2); }
 
   .tbl-wrap { overflow-x: auto; }
+  @media (max-width: 768px) {
+    .tbl-wrap {
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    table.tbl th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .search { width: 100%; max-width: 220px; }
+  }
 
   table.tbl {
     width: 100%;
@@ -663,7 +690,8 @@
     <span class="sep">|</span>
     <span class="source-badge" id="source-badge" style="font-size:10px;color:var(--muted);"></span>
   </div>
-  <div class="topbar-right">
+  <button id="btn-menu-toggle" class="btn nav-hamburger" type="button" aria-label="Toggle navigation menu" aria-expanded="false" onclick="toggleTopbarMenu()">&#9776;</button>
+  <div class="topbar-right" id="topbar-right">
     <div class="seg" id="source-seg" style="display:none;">
       <button id="btn-src-all" class="active">All Sources</button>
       <button id="btn-src-ag">Antigravity</button>
@@ -1641,6 +1669,15 @@ function closeDrawer(e) {
 
 function copyId(id) {
   vscode.postMessage({ command: 'copyToClipboard', text: id, toast: 'Session ID copied' });
+}
+
+function toggleTopbarMenu() {
+  const menu = document.getElementById('topbar-right');
+  const btn = document.getElementById('btn-menu-toggle');
+  if (!menu || !btn) return;
+  const isOpen = menu.classList.toggle('open');
+  btn.setAttribute('aria-expanded', String(isOpen));
+  btn.innerHTML = isOpen ? '&#10005;' : '&#9776;';
 }
 
 function esc(s) {
